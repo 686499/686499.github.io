@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070d1a">
+<meta name="description" content="登机口 00:00，领取你的 2027 登机牌，托运旧年烦恼，点燃一场写有你名字的烟花。">
+<meta itemprop="name" content="2027 午夜航班 · 跨年登机口">
+<meta itemprop="description" content="把 2026 的烦恼托运，领一张通往 2027 的登机牌，还有一场写着你名字的烟花。">
+<title>2027 午夜航班 · 来自默的跨年邀请</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070d1a'/%3E%3Cpath d='M32 12l6 14 16 5-16 5-6 16-6-16-16-5 16-5z' fill='%23d7b26d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="skyCanvas" aria-hidden="true"></canvas>
+<img id="shareThumb" alt="" style="position:fixed;left:-9999px;top:0;width:300px;height:300px;pointer-events:none;">
+
+<div class="app-shell" id="appShell">
+  <!-- Top navigation bar -->
+  <header class="topbar">
+    <button type="button" class="brand-btn" id="brandHome" aria-label="返回候机大厅">
+      <svg viewBox="0 0 24 24" class="brand-icon" aria-hidden="true"><path d="M12 2.5l2.2 6.1 7.3 2.1-7.3 2.2-2.2 8.6-2.2-8.6-7.3-2.2 7.3-2.1z" fill="currentColor"/></svg>
+      <span>默 · 午夜航空</span>
+    </button>
+    <div class="topbar-right">
+      <button type="button" class="countdown-pill" id="topCountdown" title="前往跨年倒计时">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="topCountdownText">计算中…</span>
+      </button>
+      <button type="button" class="icon-btn" id="soundToggle" aria-label="切换音效" title="音效开关">
+        <svg id="soundOnIcon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4zM14 3.2v2.1c2.9.9 5 3.5 5 6.7s-2.1 5.8-5 6.7v2.1c4-.9 7-4.5 7-8.8s-3-7.9-7-8.8z" fill="currentColor"/></svg>
+        <svg id="soundOffIcon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="display:none"><path d="M16.5 12c0-1.8-1-3.3-2.5-4v2.2l2.4 2.4c.1-.2.1-.4.1-.6zM19 12c0 .9-.2 1.8-.5 2.6l1.5 1.5c.6-1.2 1-2.6 1-4.1 0-4.3-3-7.9-7-8.8v2.1c2.9.9 5 3.5 5 6.7zM4.3 3L3 4.3 7.7 9H4v6h4l5 4v-6.7l4.3 4.3c-.7.5-1.5.9-2.3 1.1v2.1c1.4-.3 2.6-.9 3.7-1.8l2 2L22 19.7 4.3 3zM12 5L9.9 7.1 12 9.2V5z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Midnight arrival banner -->
+  <div class="midnight-banner" id="midnightBanner" hidden>
+    <button type="button" id="midnightBannerBtn">2027 已到站！点击去看跨年烟花 →</button>
+  </div>
+
+  <main class="stage-wrap">
+    <!-- ============ SCREEN 0: GATE ============ -->
+    <section class="screen active" id="screen-gate" aria-label="候机大厅">
+      <div class="departure-board">
+        <div class="board-head">
+          <span>DEPARTURES · 出发</span>
+          <span class="board-term">T2027 航站楼</span>
+        </div>
+        <div class="board-row">
+          <span class="flap-code">NY2027</span>
+          <span class="flap-dest">新年特快</span>
+          <span class="flap-status" id="boardStatusText">正在值机</span>
+        </div>
+        <div class="board-row muted-row">
+          <span class="flap-code">GATE 00:00</span>
+          <span class="flap-dest" id="boardClockText">--:--:--</span>
+          <span class="flap-status brass">跨年直飞</span>
+        </div>
+      </div>
+
+      <div class="hero-block">
+        <p class="eyebrow">2026.12.31 — 2027.01.01 · 跨年特别航班</p>
+        <h1 class="hero-title">2027 午夜航班</h1>
+        <p class="hero-sub">把旧年烦恼托运，把新年心愿点燃。</p>
+      </div>
+
+      <div class="paper-card gate-card">
+        <div class="incoming-box" id="incomingNotice" hidden>
+          <span class="incoming-label">SPECIAL DELIVERY · 专机加急</span>
+          <p class="incoming-title"><strong id="incomingFrom"></strong> 为你包下了一架跨年航班</p>
+          <p class="incoming-desc">TA 把一句祝福藏进了零点烟花里，登机后点燃引线就能看见。</p>
+        </div>
+
+        <div class="route-mini">
+          <div>
+            <span class="field-kicker">始发地 FROM</span>
+            <strong>2026 · 旧岁</strong>
+          </div>
+          <div class="route-arrow" aria-hidden="true">
+            <svg viewBox="0 0 80 20" width="76" height="20"><path d="M2 10h68" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 4"/><path d="M62 4l10 6-10 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <div class="align-right">
+            <span class="field-kicker">目的地 TO</span>
+            <strong>2027 · 新程</strong>
+          </div>
+        </div>
+
+        <label class="input-label" for="guestNameInput">登机人姓名 / 昵称</label>
+        <input type="text" id="guestNameInput" class="ticket-input" maxlength="16" placeholder="输入你的名字，烟花会写出它" autocomplete="off">
+        <p class="field-hint" id="vipHint">名字会印在登机牌上，也会在夜空里炸开。</p>
+
+        <button type="button" class="btn btn-gold btn-block btn-lg" id="startCheckinBtn">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 10.5L21 3l-5 18-4.2-6.8L3 10.5zm9.7 3.6l3.3 5.4L20 6.5l-7.3 7.6z" fill="currentColor"/></svg>
+          办理值机 · 领取登机牌
+        </button>
+        <div class="ghost-actions">
+          <button type="button" class="text-btn" id="skipToFireworksBtn">跳过值机，直接去看烟花</button>
+        </div>
+      </div>
+
+      <div class="gate-footer">
+        <p>本航班不售返程票 · 愿你 2027 平安顺遂</p>
+        <button type="button" class="subtle-link" id="openInviteFromGate">我是发起人 · 生成给朋友的专属邀请链接</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 1: CHECK-IN ============ -->
+    <section class="screen" id="screen-checkin" aria-label="值机柜台">
+      <div class="section-head">
+        <span class="step-tag">STEP 01 / 03 · 值机柜台</span>
+        <h2>选心愿目的地，托运旧烦恼</h2>
+        <p>主目的地会印在登机牌大字栏里，最多选 3 个。</p>
+      </div>
+
+      <div class="block-label">
+        <span>2027 想抵达的地方</span>
+        <span class="counter-tag" id="destCounter">已选 0 / 3</span>
+      </div>
+      <div class="dest-grid" id="destGrid"></div>
+      <p class="inline-warn" id="destWarn" aria-live="polite"></p>
+
+      <div class="block-label mt-20">
+        <span>行李托运处 · 把 2026 的包袱留下</span>
+      </div>
+      <div class="chip-wrap" id="worryPresets">
+        <button type="button" class="chip worry-chip" data-worry="精神内耗">精神内耗</button>
+        <button type="button" class="chip worry-chip" data-worry="熬夜与失眠">熬夜与失眠</button>
+        <button type="button" class="chip worry-chip" data-worry="考试焦虑">考试焦虑</button>
+        <button type="button" class="chip worry-chip" data-worry="没实现的 flag">没实现的 flag</button>
+        <button type="button" class="chip worry-chip" data-worry="纠结与犹豫">纠结与犹豫</button>
+      </div>
+      <input type="text" id="worryInput" class="ticket-input dark-input" maxlength="24" placeholder="也可以自己写一件烦恼（选填）" autocomplete="off">
+
+      <!-- Luggage conveyor stage -->
+      <div class="luggage-stage" id="luggageStage">
+        <svg class="cargo-plane" viewBox="0 0 160 70" aria-hidden="true">
+          <path d="M12 40h92l32-20h12l-14 22 14 10h-10l-24-8H26l-10 14H6l5-18z" fill="#1c3156" stroke="#c8a25e" stroke-width="1.2"/>
+          <circle cx="34" cy="40" r="2" fill="#ecd29b"/><circle cx="45" cy="40" r="2" fill="#ecd29b"/><circle cx="56" cy="40" r="2" fill="#ecd29b"/><circle cx="67" cy="40" r="2" fill="#ecd29b"/>
+          <rect x="84" y="32" width="18" height="9" rx="1.5" fill="#d7b26d" opacity=".0" class="cargo-door"/>
+        </svg>
+        <div class="bag-item" id="bagItem">
+          <div class="bag-stamp" id="bagStamp">准予托运</div>
+          <div class="bag-handle"></div>
+          <div class="bag-body">
+            <span class="bag-tag-text" id="bagLabel">2026</span>
+            <div class="bag-straps"></div>
+          </div>
+          <div class="bag-wheels"><i></i><i></i></div>
+        </div>
+        <div class="conveyor-belt"><div class="belt-slats"></div></div>
+      </div>
+      <p class="pack-status" id="packStatus" aria-live="polite">把烦恼放上传送带，飞走后 2027 概不追回。</p>
+
+      <div class="btn-row-pack">
+        <button type="button" class="btn btn-outline-brass" id="packBtn">打包托运</button>
+      </div>
+
+      <div class="footer-nav">
+        <button type="button" class="btn btn-ghost-dark" data-go="screen-gate">返回</button>
+        <button type="button" class="btn btn-gold flex-1" id="toOracleBtn">去抽心愿签 →</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 2: ORACLE ============ -->
+    <section class="screen" id="screen-oracle" aria-label="新年心愿签">
+      <div class="section-head">
+        <span class="step-tag">STEP 02 / 03 · 候机厅签售处</span>
+        <h2>抽一支 2027 心愿签</h2>
+        <p>有人在这里藏了给你的专属话，摇一摇就知道了。</p>
+      </div>
+
+      <button type="button" class="tube-stage" id="tubeWrap" aria-label="摇签筒抽签">
+        <svg viewBox="0 0 220 250" class="tube-svg" aria-hidden="true">
+          <g class="sticks-back" stroke="#d7b26d" stroke-width="6" stroke-linecap="round">
+            <line x1="82" y1="98" x2="70" y2="38"/><line x1="96" y1="95" x2="92" y2="28"/>
+            <line x1="110" y1="95" x2="112" y2="22"/><line x1="124" y1="96" x2="132" y2="32"/>
+            <line x1="138" y1="99" x2="152" y2="44"/>
+          </g>
+          <line id="risingStick" class="rising-stick" x1="112" y1="94" x2="112" y2="20" stroke="#f1d9a7" stroke-width="7" stroke-linecap="round"/>
+          <path d="M64 100h92l-10 128c-.5 6-4 10-10 10H84c-6 0-9.5-4-10-10L64 100z" fill="#122341" stroke="#c8a25e" stroke-width="2.5"/>
+          <ellipse cx="110" cy="100" rx="46" ry="10" fill="#1d355d" stroke="#ecd29b" stroke-width="2.5"/>
+          <path d="M67 118h86M70 214h80" stroke="#c8a25e" stroke-width="2"/>
+          <circle cx="110" cy="164" r="28" fill="none" stroke="#c8a25e" stroke-width="1.5"/>
+          <text x="110" y="158" text-anchor="middle" fill="#ecd29b" font-size="14" font-family="serif">2027</text>
+          <text x="110" y="177" text-anchor="middle" fill="#ecd29b" font-size="13" font-family="serif">上上签</text>
+        </svg>
+        <span class="tap-tube-hint">点签筒或下方按钮摇签</span>
+      </button>
+
+      <div class="btn-row-center">
+        <button type="button" class="btn btn-gold" id="drawBtn">摇一支心愿签</button>
+      </div>
+      <p class="draw-count" id="drawCount">第 1 支签将由命运与机长共同签发</p>
+
+      <div class="slip-placeholder" id="slipPlaceholder">
+        <span>还未开签</span>
+        <small>摇出的签文会同步印到你的登机牌纪念海报上</small>
+      </div>
+
+      <article class="paper-slip" id="slipCard" hidden aria-live="polite">
+        <div class="slip-red-head" id="slipTag">上上签</div>
+        <div class="slip-inner">
+          <p class="slip-title" id="slipTitle"></p>
+          <p class="slip-body" id="slipBody"></p>
+          <div class="slip-foot">
+            <span id="slipMeta"></span>
+            <span class="slip-author">—— 默</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="history-row" id="drawHistory"></div>
+
+      <div class="footer-nav">
+        <button type="button" class="btn btn-ghost-dark" data-go="screen-checkin">返回值机</button>
+        <button type="button" class="btn btn-gold flex-1" id="toPassBtn">领取正式登机牌 →</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 3: BOARDING PASS ============ -->
+    <section class="screen" id="screen-pass" aria-label="你的登机牌">
+      <div class="section-head compact">
+        <span class="step-tag">STEP 03 / 03 · 登机凭证</span>
+        <h2>登机牌已出票，请撕下副联</h2>
+      </div>
+
+      <div class="boarding-pass" id="passCard">
+        <div class="bp-topbar">
+          <div class="bp-airline">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5l2.2 6.1 7.3 2.1-7.3 2.2-2.2 8.6-2.2-8.6-7.3-2.2 7.3-2.1z" fill="currentColor"/></svg>
+            <span>午夜航空 · MIDNIGHT AIR</span>
+          </div>
+          <span class="bp-class">舱位 2027</span>
+        </div>
+
+        <div class="bp-body">
+          <div class="bp-route">
+            <div class="bp-airport">
+              <strong>2026</strong>
+              <span>旧岁出发地</span>
+            </div>
+            <div class="bp-route-mid">
+              <span class="bp-flight-no">NY2027</span>
+              <svg viewBox="0 0 110 26" width="100" height="26" aria-hidden="true"><path d="M4 20 Q55 -6 106 18" fill="none" stroke="#9b7a3c" stroke-width="1.3" stroke-dasharray="3 3"/><circle cx="4" cy="20" r="2.6" fill="#9b7a3c"/><path d="M101 14l8 4-8 4" fill="none" stroke="#1c2536" stroke-width="1.8"/></svg>
+              <span class="bp-route-sub">直飞新岁</span>
+            </div>
+            <div class="bp-airport align-right">
+              <strong>2027</strong>
+              <span>新年抵达站</span>
+            </div>
+          </div>
+
+          <div class="bp-dest-banner">
+            <span class="dest-code-badge" id="bpDestCode">ZNH</span>
+            <div>
+              <span class="bp-kicker">目的地 DESTINATION</span>
+              <strong id="bpDestName">不再内耗</strong>
+            </div>
+          </div>
+
+          <div class="bp-grid">
+            <div class="bp-cell wide">
+              <span class="bp-kicker">旅客姓名 PASSENGER</span>
+              <strong id="bpPassenger">朋友</strong>
+            </div>
+            <div class="bp-cell">
+              <span class="bp-kicker">座位 SEAT</span>
+              <strong id="bpSeat">27A</strong>
+            </div>
+            <div class="bp-cell">
+              <span class="bp-kicker">登机口 GATE</span>
+              <strong>00:00</strong>
+            </div>
+            <div class="bp-cell">
+              <span class="bp-kicker">日期 DATE</span>
+              <strong class="mono-sm">2027.01.01</strong>
+            </div>
+            <div class="bp-cell">
+              <span class="bp-kicker">班次 FLIGHT</span>
+              <strong class="mono-sm">NY2027</strong>
+            </div>
+          </div>
+
+          <div class="bp-extra-row">
+            <span class="bp-kicker">经停心愿 VIA</span>
+            <p id="bpVia">健康平安 · 万事顺遂</p>
+          </div>
+          <div class="bp-extra-row">
+            <span class="bp-kicker">托运行李 BAGGAGE</span>
+            <p id="bpBaggage">轻装上阵，不带旧烦恼</p>
+          </div>
+
+          <div class="bp-quote-box">
+            <span class="quote-mark">“</span>
+            <p id="bpQuote"></p>
+            <span class="quote-sign">—— 默</span>
+          </div>
+
+          <!-- Ink stamp -->
+          <div class="ink-stamp" id="bpStamp" aria-hidden="true">
+            <span class="stamp-year">2027</span>
+            <span class="stamp-cn">验 讫</span>
+          </div>
+        </div>
+
+        <div class="bp-perforation" aria-hidden="true"><span></span></div>
+
+        <div class="bp-stub">
+          <div class="stub-left">
+            <span class="bp-kicker">BOARDING PASS · 登机副联</span>
+            <div class="barcode" id="bpBarcode" aria-hidden="true"></div>
+            <span class="stub-serial" id="bpSerial">NY2027-MO</span>
+          </div>
+          <div class="stub-right">
+            <div class="qr-frame"><canvas id="bpQrCanvas" width="240" height="240"></canvas></div>
+            <span class="stub-qr-tip">扫码登机 · 领你的票</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pass-actions">
+        <button type="button" class="btn btn-gold btn-block btn-lg" id="toFireworksBtn">登机 · 去看我的跨年烟花</button>
+        <div class="dual-btns">
+          <button type="button" class="btn btn-outline-brass" id="passPosterBtn">直接保存海报</button>
+          <button type="button" class="btn btn-ghost-dark" data-go="screen-checkin">修改值机信息</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 4: FIREWORKS ============ -->
+    <section class="screen" id="screen-fireworks" aria-label="跨年烟花现场">
+      <div class="fw-stage-head compact">
+        <span class="step-tag">FINAL · 停机坪烟花观礼台</span>
+        <h2 id="fwHeroTitle">准备好跨进 2027 了吗</h2>
+      </div>
+
+      <div class="sky-window" id="skyWindow" role="button" tabindex="0" aria-label="点击夜空燃放烟花">
+        <span class="sky-hint" id="skyHint">点这里可以放烟花 · 倒计时结束或点下方点燃引线</span>
+        <svg class="sky-runway" viewBox="0 0 360 36" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 36h360" stroke="#253a5e" stroke-width="2"/>
+          <g fill="#ecd29b"><circle cx="36" cy="33" r="1.5"/><circle cx="82" cy="33" r="1.5"/><circle cx="128" cy="33" r="1.5"/><circle cx="174" cy="33" r="1.5"/><circle cx="220" cy="33" r="1.5"/><circle cx="266" cy="33" r="1.5"/><circle cx="312" cy="33" r="1.5"/></g>
+          <g fill="#65b89b"><circle cx="12" cy="31" r="1.5"/><circle cx="59" cy="31" r="1.5"/><circle cx="105" cy="31" r="1.5"/><circle cx="151" cy="31" r="1.5"/><circle cx="197" cy="31" r="1.5"/><circle cx="243" cy="31" r="1.5"/><circle cx="289" cy="31" r="1.5"/><circle cx="336" cy="31" r="1.5"/></g>
+        </svg>
+      </div>
+
+      <div class="clock-card">
+        <p class="clock-label" id="fwClockLabel">距离 2027 年第一秒（北京时间）</p>
+        <div class="clock-digits" aria-live="off">
+          <div class="clock-unit"><span id="fwHours">00</span><small>时</small></div>
+          <b>:</b>
+          <div class="clock-unit"><span id="fwMinutes">00</span><small>分</small></div>
+          <b>:</b>
+          <div class="clock-unit"><span id="fwSeconds">00</span><small>秒</small></div>
+        </div>
+        <div class="clock-progress"><div id="clockProgressBar"></div></div>
+      </div>
+
+      <div class="fuse-box">
+        <svg viewBox="0 0 320 44" class="fuse-svg" aria-hidden="true">
+          <path id="fusePath" d="M8 34 C70 6, 120 42, 176 20 S272 10, 312 24" fill="none" stroke="#8c6d35" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 4"/>
+        </svg>
+        <div class="fuse-spark" id="fuseSpark" hidden></div>
+        <button type="button" class="btn btn-gold btn-block btn-lg" id="igniteBtn">点燃引线 · 放一场写我名字的烟花</button>
+      </div>
+
+      <label class="auto-toggle">
+        <input type="checkbox" id="autoMidnightToggle" checked>
+        <span class="toggle-ui" aria-hidden="true"></span>
+        <span>停留在本页时，零点自动倒数并绽放</span>
+      </label>
+
+      <article class="sky-letter" id="skyLetter">
+        <div class="letter-top">
+          <span>IN-FLIGHT LETTER · 万米高空来信</span>
+          <span class="letter-code">MSG / 2027</span>
+        </div>
+        <p class="letter-body" id="skyLetterBody"></p>
+        <p class="letter-from" id="skyLetterFrom" hidden></p>
+        <p class="letter-sign" id="skyLetterSign">—— 默</p>
+      </article>
+
+      <div class="pass-actions">
+        <button type="button" class="btn btn-gold btn-block btn-lg" id="fwPosterBtn">生成 9:16 跨年纪念海报</button>
+        <div class="dual-btns">
+          <button type="button" class="btn btn-outline-brass" id="replayShowBtn">再看一轮</button>
+          <button type="button" class="btn btn-ghost-dark" data-go="screen-pass">回登机牌</button>
+        </div>
+        <p class="center-link-wrap">
+          <button type="button" class="subtle-link" id="openReturnFromFw">给朋友回赠一场烟花</button>
+          <span style="color:#506282;margin:0 8px;">|</span>
+          <button type="button" class="subtle-link" id="openInviteFromFw">生成专属邀请链接</button>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-foot">
+    <span>MIDNIGHT AIRLINES · FLIGHT NY2027 · CAPTAIN 默</span>
+  </footer>
+</div>
+
+<!-- Big countdown overlay -->
+<div class="big-count-overlay" id="bigCountOverlay" hidden aria-hidden="true">
+  <span id="bigCountNum">10</span>
+</div>
+
+<!-- Poster modal -->
+<div class="modal-backdrop" id="posterModal" hidden role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+  <div class="modal-sheet poster-sheet">
+    <div class="modal-head">
+      <h3 id="posterModalTitle">你的 2027 纪念海报</h3>
+      <button type="button" class="close-btn" data-close="posterModal" aria-label="关闭">×</button>
+    </div>
+    <div class="poster-preview-wrap">
+      <p class="poster-loading" id="posterLoading">正在冲印海报，请稍候…</p>
+      <img id="posterImg" alt="2027 跨年登机牌纪念海报" style="display:none">
+    </div>
+    <p class="poster-tip">微信里请<strong>长按上方图片 → 保存图片</strong>，再发朋友圈；朋友保存图片后也能扫右下角的码来领票。</p>
+    <div class="dual-btns">
+      <a class="btn btn-gold" id="posterDownload" download="2027纪念海报.png">下载 PNG 原图</a>
+      <button type="button" class="btn btn-outline-brass" id="posterShuffleBtn">换一束烟花</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invite generator modal -->
+<div class="modal-backdrop" id="inviteModal" hidden role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 id="inviteModalTitle">专属邀请链接生成器</h3>
+      <button type="button" class="close-btn" data-close="inviteModal" aria-label="关闭">×</button>
+    </div>
+    <p class="modal-desc">把链接发给某位朋友，对方点开后名字已经填好；朋友看完后还能「回赠烟花」把链接发回给你。</p>
+
+    <div class="invite-warn" id="localUrlWarn" hidden>当前是本地预览地址。部署上线后请用正式网址打开本页生成；也可以直接把正式网址粘到下方。</div>
+    <label class="input-label" for="baseUrlInput">页面正式网址（可选，用于生成海报二维码与邀请链接）</label>
+    <input type="url" id="baseUrlInput" class="ticket-input dark-input small-input" placeholder="例如 https://你的用户名.github.io/仓库名/" autocomplete="off">
+
+    <div class="invite-divider"></div>
+    <label class="input-label" for="singleNameInput">单个朋友的名字或昵称</label>
+    <div class="inline-input-row">
+      <input type="text" id="singleNameInput" class="ticket-input dark-input" maxlength="16" placeholder="例如 蜥蜴">
+      <button type="button" class="btn btn-gold" id="singleGenBtn">生成</button>
+    </div>
+    <div class="single-result" id="singleResult" hidden>
+      <input type="text" id="singleLinkInput" class="ticket-input dark-input small-input" readonly>
+      <button type="button" class="btn btn-outline-brass btn-block" id="copySingleBtn">复制这条专属链接</button>
+    </div>
+
+    <div class="invite-divider"></div>
+    <p class="input-label">快速生成（勾选想发的朋友）</p>
+    <div class="chip-wrap" id="quickFriendChips">
+      <button type="button" class="chip friend-chip active" data-name="蜥蜴">蜥蜴</button>
+      <button type="button" class="chip friend-chip active" data-name="小蛋糕">小蛋糕</button>
+      <button type="button" class="chip friend-chip active" data-name="朱孟泽">朱孟泽</button>
+      <button type="button" class="chip friend-chip active" data-name="韩竟锐">韩竟锐</button>
+    </div>
+    <label class="input-label" for="batchTextarea">或每行输入一个朋友名字</label>
+    <textarea id="batchTextarea" class="ticket-input dark-input batch-area" rows="3" placeholder="一行一个名字，留空则只生成上方勾选的朋友"></textarea>
+    <button type="button" class="btn btn-gold btn-block" id="batchGenBtn">批量生成专属链接</button>
+    <div class="batch-results" id="batchResults"></div>
+    <button type="button" class="btn btn-outline-brass btn-block" id="copyAllBtn" hidden>一键复制全部（名字 + 链接）</button>
+
+    <div class="invite-divider"></div>
+    <p class="modal-desc">想回赠烟花给朋友？在烟花页写下祝福后也可以生成「带祝福的回赠链接」，或用下方直接试：</p>
+    <button type="button" class="subtle-link" id="gotoReturnWish">去做一张回赠烟花链接 →</button>
+  </div>
+</div>
+
+<!-- Return wish modal -->
+<div class="modal-backdrop" id="returnModal" hidden role="dialog" aria-modal="true" aria-labelledby="returnModalTitle">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 id="returnModalTitle">回赠一场专属烟花</h3>
+      <button type="button" class="close-btn" data-close="returnModal" aria-label="关闭">×</button>
+    </div>
+    <p class="modal-desc" id="returnDesc">写下对方的名字和你的祝福，生成链接发给 TA。</p>
+    <label class="input-label" for="returnToInput">对方的名字</label>
+    <input type="text" id="returnToInput" class="ticket-input dark-input" maxlength="16" placeholder="例如 默">
+    <label class="input-label mt-12" for="returnFromInput">你的名字（落款）</label>
+    <input type="text" id="returnFromInput" class="ticket-input dark-input" maxlength="16" placeholder="你的名字">
+    <label class="input-label mt-12" for="returnMsgInput">藏在烟花里的祝福（50 字以内）</label>
+    <textarea id="returnMsgInput" class="ticket-input dark-input batch-area" rows="3" maxlength="50" placeholder="新年快乐！2027 咱们继续一起吃好喝好！"></textarea>
+    <button type="button" class="btn btn-gold btn-block" id="buildReturnBtn">生成回赠链接</button>
+    <div class="single-result" id="returnResult" hidden>
+      <input type="text" id="returnLinkInput" class="ticket-input dark-input small-input" readonly>
+      <button type="button" class="btn btn-outline-brass btn-block" id="copyReturnBtn">复制回赠链接去发送</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
