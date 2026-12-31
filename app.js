@@ -49,8 +49,29 @@
     },
     {
       aliases: ['朱孟泽'],
+      tag: '老友专座 · 专属祝福',
       title: '老友专座，一路顺风',
       text: '新年万事顺意，愿你 2027 想去的地方都能成行，想见的人都能见到！'
+    },
+    {
+      aliases: ['张文凤', '张老师'],
+      tag: '师长专属 · 敬赠恩师',
+      sign: '—— 学生 默 敬上',
+      title: '三尺讲台春风暖',
+      text: '祝我高中三年最好的化学老师2027年顺顺利利，得偿所愿！'
+    },
+    {
+      aliases: ['高云云', '高老师'],
+      tag: '师长专属 · 敬赠恩师',
+      sign: '—— 学生 默 敬上',
+      title: '山川万里皆胜意',
+      text: '祝我遇到过最好的地理老师2027年生活美满，顺心如意，小朋友也健康快乐长大！'
+    },
+    {
+      aliases: ['王总', '王哥'],
+      tag: '兄弟专属 · 敬赠王哥',
+      title: '宏图大展步步高',
+      text: '祝我王哥2027年红红火火，事业蒸蒸日上！'
     }
   ];
 
@@ -524,7 +545,8 @@
       state.specialDrawnNames[nameKey] = true;
       return {
         isVip: true,
-        tag: sp === SPECIAL[3] ? '老友专座 · 专属祝福' : '专属记忆舱 · 只为你开',
+        tag: sp.tag || '专属记忆舱 · 只为你开',
+        sign: sp.sign || ('—— ' + CONFIG.AUTHOR_NAME),
         title: sp.title,
         body: sp.text,
         code: 'VIP-' + String(hashStr(state.name) % 900 + 100)
@@ -545,6 +567,8 @@
     $('slipTag').textContent = item.tag + '  ·  ' + item.code;
     $('slipTitle').textContent = item.title;
     $('slipBody').textContent = item.body;
+    const authorEl = card.querySelector('.slip-author');
+    if (authorEl) authorEl.textContent = item.sign || ('—— ' + CONFIG.AUTHOR_NAME);
     $('slipMeta').textContent = item.isVip ? '仅此一份 · 不可复制' : '幸运航班 NY2027 · 有效期一年';
     card.style.animation = 'none';
     void card.offsetWidth;
@@ -690,7 +714,7 @@
       fromEl.hidden = true;
     } else {
       bodyEl.textContent = sp ? sp.text : CONFIG.AUTHOR_WISH;
-      signEl.textContent = '—— ' + CONFIG.AUTHOR_NAME;
+      signEl.textContent = (sp && sp.sign) ? sp.sign : ('—— ' + CONFIG.AUTHOR_NAME);
       fromEl.hidden = true;
     }
   }
